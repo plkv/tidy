@@ -1,0 +1,31 @@
+node_modules/
+dist/
+data/
+.env
+*.log
+qa/runtime/
+.wrangler/
+*.tsbuildinfo
+
+# Private configuration and credentials
+.env.*
+!.env.example
+*.env
+.dev.vars
+.dev.vars.*
+.mcp.json
+*.pem
+*.key
+*.p8
+*.p12
+
+# Private library exports, screenshots and review artifacts
+qa/
+*.sqlite
+*.sqlite-*
+*.db
+*.db-*
+
+# Local tooling output
+.DS_Store
+coverage/

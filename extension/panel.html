@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Tidy</title>
+    <link
+      rel="preload"
+      href="fonts/geist.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="stylesheet" href="panel.css" />
+    <script type="module" src="panel.js"></script>
+  </head>
+  <body>
+    <main class="panel">
+      <header class="panel-header">
+        <h1 id="name"></h1>
+        <button id="close" class="icon-button" type="button">
+          <span class="icon icon-close" aria-hidden="true"></span>
+        </button>
+      </header>
+      <section class="card">
+        <div class="preview"><img id="shot" alt="" hidden /></div>
+        <div class="card-text">
+          <p id="title" class="card-title"></p>
+          <p id="state" class="card-state" hidden></p>
+          <p id="description" class="card-description"></p>
+        </div>
+      </section>
+      <form id="fields" class="fields">
+        <div class="field">
+          <label id="address-label" class="field-label" for="address"></label>
+          <textarea
+            id="address"
+            class="control"
+            rows="1"
+            spellcheck="false"
+            autocomplete="off"
+            aria-describedby="address-note"
+          ></textarea>
+          <p id="address-note" class="field-note" hidden></p>
+        </div>
+      </form>
+      <section id="browse" class="browse" hidden>
+        <input
+          id="browse-search"
+          class="control"
+          type="search"
+          autocomplete="off"
+          spellcheck="false"
+        />
+        <div id="browse-sort" class="browse-sort" role="group"></div>
+        <div id="browse-list" class="browse-list"></div>
+      </section>
+      <section id="icon-screen" class="icon-screen" hidden>
+        <div id="icon-grid" class="icon-grid"></div>
+        <div id="emoji-grid" class="icon-grid"></div>
+        <input
+          id="emoji-input"
+          class="control"
+          autocomplete="off"
+          spellcheck="false"
+        />
+      </section>
+      <p id="status" class="status" role="status" hidden></p>
+      <label id="add-shot-row" class="check-row" hidden>
+        <input id="add-shot" class="check-input" type="checkbox" />
+        <span class="check-box" aria-hidden="true">
+          <span class="icon icon-check icon-small"></span>
+        </span>
+        <span id="add-shot-label"></span>
+      </label>
+      <footer class="panel-footer">
+        <button
+          id="secondary"
+          class="button button-outline"
+          type="button"
+          hidden
+        ></button>
+        <button
+          id="primary"
+          class="button button-primary"
+          type="button"
+          hidden
+        ></button>
+      </footer>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,669 @@
+/* Geist from Vercel (SIL Open Font License, fonts/Geist-OFL.txt); this copy
+   keeps the stylistic sets that the packaged web copies drop. */
+@font-face {
+  font-family: "Geist";
+  src: url("fonts/geist.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+/* Values follow src/design-system/tokens.css in the library. */
+:root {
+  color-scheme: light;
+  --canvas: #ffffff;
+  --ink: #0d0d0d;
+  /* Sentiment colours from CoinWatch, as in the library. */
+  --positive: #008e14;
+  --negative: #d4181f;
+  --muted: rgb(from var(--ink) r g b / 0.62);
+  --line: rgb(from var(--ink) r g b / 0.12);
+  --soft-line: rgb(from var(--ink) r g b / 0.08);
+  --hover: rgb(from var(--ink) r g b / 0.045);
+  --selected: rgb(from var(--ink) r g b / 0.075);
+  --chip: rgb(from var(--ink) r g b / 0.08);
+  --control-background: rgb(from var(--ink) r g b / 0.065);
+  --control-hover: rgb(from var(--ink) r g b / 0.1);
+  --primary: var(--ink);
+  --primary-text: var(--canvas);
+  --primary-hover: rgb(from var(--ink) r g b / 0.85);
+  /* Alternate a (ss02), l (ss03), I (ss05) and round dots (ss08), as in the
+     library. */
+  --font: "Geist", system-ui, sans-serif;
+  --font-features: "ss02" 1, "ss03" 1, "ss05" 1, "ss08" 1;
+  --font-body: 16px;
+  --font-meta: 15px;
+  --font-heading: 18px;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --line-body: 1.5;
+  --line-heading: 1.3;
+  --radius-small: 8px;
+  --radius-row: 12px;
+  --radius-panel: 20px;
+  --radius-pill: 999px;
+  --space: 16px;
+  --gap: 12px;
+  --gap-small: 4px;
+  --preview-width: 112px;
+  --preview-height: 72px;
+  /* Heights follow the library's scale: xs 28, sm 32, md 40. */
+  --size-xs: 28px;
+  --size-sm: 32px;
+  --size-md: 40px;
+  --control-height: var(--size-md);
+  --input-height: var(--size-md);
+  --chip-height: var(--size-xs);
+  /* Rows of a list: suggestions and Browse rows. */
+  --row-height: 36px;
+  --browse-height: 360px;
+  /* Press, as in the library. */
+  --motion-press: 100ms;
+  /* Hovers: a colour step, never a jump, as in the library. */
+  --motion-hover: 100ms;
+  --press-scale: 0.97;
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --tag-icon-size: 16px;
+  --tag-emoji-scale: 1.1;
+  /* In icon grid units (24): a line of about 1.4px at 16px, as in the library. */
+  --icon-stroke-small: 2.125;
+  --icon-small: 16px;
+  --icon-choice-size: var(--size-sm);
+  --icon-grid-columns: 8;
+  --icon-size: 20px;
+  --icon-button: var(--size-sm);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --canvas: #0e0e0e;
+    --ink: #ededed;
+    --positive: #16b225;
+    --negative: #fc2d2f;
+    --control-background: rgb(from var(--ink) r g b / 0.1);
+    --control-hover: rgb(from var(--ink) r g b / 0.15);
+    --chip: rgb(from var(--ink) r g b / 0.12);
+    --preview-dim: 0.85;
+  }
+}
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+html,
+body {
+  background: var(--canvas);
+  color: var(--ink);
+  font: var(--font-body) / var(--line-body) var(--font);
+  font-feature-settings: var(--font-features);
+  -webkit-font-smoothing: antialiased;
+}
+:focus {
+  outline: none;
+}
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+/* The header, the card and the buttons stay put; when the panel is taller
+   than the window, only the fields scroll. */
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space);
+  max-height: 100vh;
+  padding: var(--space);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+}
+.panel > * {
+  flex: none;
+}
+[data-mode="window"] .panel {
+  height: 100vh;
+  border: 0;
+  border-radius: 0;
+}
+.panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap);
+  margin-block: calc(var(--gap-small) * -1);
+}
+h1 {
+  font-size: var(--font-heading);
+  font-weight: var(--weight-semibold);
+  line-height: var(--line-heading);
+}
+.icon {
+  display: block;
+  width: var(--icon-size);
+  height: var(--icon-size);
+  background: currentColor;
+  mask: var(--icon) center / contain no-repeat;
+}
+.icon-close {
+  --icon: url("icons/close.svg");
+}
+.icon-check {
+  --icon: url("icons/check.svg");
+}
+.icon-small {
+  width: var(--icon-small);
+  height: var(--icon-small);
+}
+.icon-button {
+  display: grid;
+  place-items: center;
+  width: var(--icon-button);
+  height: var(--icon-button);
+  margin-right: calc(var(--gap-small) * -1);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+.icon-button:hover {
+  background: var(--hover);
+  color: var(--ink);
+}
+.card {
+  display: grid;
+  grid-template-columns: var(--preview-width) minmax(0, 1fr);
+  gap: var(--gap);
+  align-items: start;
+}
+.preview {
+  width: var(--preview-width);
+  height: var(--preview-height);
+  border-radius: var(--radius-row);
+  background: var(--chip);
+  overflow: hidden;
+}
+.preview img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+  opacity: var(--preview-dim, 1);
+}
+.card-text {
+  display: grid;
+  gap: var(--gap-small);
+  min-width: 0;
+}
+.card-title,
+.card-description {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.card-title {
+  -webkit-line-clamp: 2;
+  font-weight: var(--weight-semibold);
+  line-height: var(--line-heading);
+}
+.card-description {
+  -webkit-line-clamp: 2;
+  color: var(--muted);
+  font-size: var(--font-meta);
+  line-height: var(--line-heading);
+}
+.card-description:empty {
+  display: none;
+}
+.status {
+  font-size: var(--font-meta);
+}
+.status[data-tone="muted"] {
+  color: var(--muted);
+}
+.status[data-tone="positive"] {
+  color: var(--positive);
+}
+.status[data-tone="negative"] {
+  color: var(--negative);
+}
+.fields {
+  display: grid;
+  flex: 0 1 auto;
+  gap: var(--space);
+  min-height: 0;
+  /* Room for the focus ring inside the scrolling area. */
+  margin: calc(var(--gap-small) * -1);
+  padding: var(--gap-small);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.fields[hidden] {
+  display: none;
+}
+.field {
+  display: grid;
+  gap: var(--radius-small);
+  min-width: 0;
+}
+.field-label {
+  color: var(--muted);
+  font-size: var(--font-meta);
+  line-height: var(--line-heading);
+}
+.control {
+  width: 100%;
+  height: var(--input-height);
+  padding: 0 var(--gap);
+  border: 0;
+  border-radius: var(--radius-row);
+  background: var(--control-background);
+  color: var(--ink);
+  font: inherit;
+}
+textarea.control {
+  display: block;
+  height: auto;
+  min-height: var(--input-height);
+  max-height: calc(var(--input-height) * 2.5);
+  padding: var(--radius-small) var(--gap);
+  field-sizing: content;
+  resize: none;
+  overflow-wrap: anywhere;
+  line-height: var(--line-body);
+}
+/* A field with its Browse button; the button matches the field's height. */
+.combo {
+  display: flex;
+  gap: var(--radius-small);
+}
+.combo .control {
+  flex: 1;
+  min-width: 0;
+}
+.combo .browse-button {
+  flex: none;
+  height: var(--input-height);
+  border-radius: var(--radius-row);
+}
+/* What the field offers for what was typed, in a column under it. */
+.suggestions {
+  display: grid;
+  gap: 2px;
+  padding: var(--gap-small);
+  border-radius: var(--radius-row);
+  background: var(--control-background);
+}
+.suggestions[hidden] {
+  display: none;
+}
+.suggestion,
+.browse-choice {
+  display: flex;
+  align-items: center;
+  gap: var(--radius-small);
+  min-width: 0;
+  height: var(--row-height);
+  padding: 0 var(--radius-small);
+  border: 0;
+  border-radius: var(--radius-small);
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.suggestion:hover,
+.suggestion[aria-selected="true"] {
+  background: var(--selected);
+}
+.suggestion-label,
+.browse-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap-small);
+}
+.chips:empty {
+  display: none;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: var(--chip-height);
+  padding: 0 6px 0 var(--radius-small);
+  border: 0;
+  border-radius: var(--radius-small);
+  background: var(--chip);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--font-meta);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.chip:hover {
+  background: var(--selected);
+}
+.chip .icon-close {
+  color: var(--muted);
+}
+.chip:hover .icon-close {
+  color: var(--ink);
+}
+/* A tag's icon: a Lucide icon from the set or an emoji, the same size. */
+.tag-icon {
+  flex: none;
+  width: var(--tag-icon-size);
+  height: var(--tag-icon-size);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: var(--icon-stroke-small);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.tag-icon-emoji {
+  display: inline-grid;
+  place-items: center;
+  font-size: calc(var(--tag-icon-size) * var(--tag-emoji-scale));
+  line-height: 1;
+}
+.chip .tag-icon,
+.suggestion .tag-icon {
+  color: var(--muted);
+}
+/* A field's full list, one name per row. */
+.browse {
+  display: grid;
+  gap: var(--gap);
+  min-height: 0;
+}
+.browse[hidden],
+.icon-screen[hidden],
+.card[hidden] {
+  display: none;
+}
+/* How a list is ordered: by how many sites use a value, or by name. A
+   second click on the order in use turns it round. */
+.browse-sort {
+  display: flex;
+  gap: var(--gap-small);
+}
+.browse-sort button {
+  height: var(--chip-height);
+  padding: 0 var(--gap);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  cursor: pointer;
+}
+.browse-sort button:hover {
+  color: var(--ink);
+}
+.browse-sort button[aria-pressed="true"] {
+  background: var(--control-background);
+  color: var(--ink);
+}
+.browse-list {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  max-height: var(--browse-height);
+  margin: calc(var(--gap-small) * -1);
+  padding: var(--gap-small);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.browse-row {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-small);
+  min-width: 0;
+}
+.browse-choice {
+  flex: 1;
+}
+.browse-choice:hover {
+  background: var(--hover);
+}
+.browse-choice .icon-check {
+  visibility: hidden;
+}
+.browse-choice[aria-pressed="true"] .icon-check {
+  visibility: visible;
+}
+.browse-icon,
+.icon-choice {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--icon-choice-size);
+  height: var(--icon-choice-size);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-small);
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+}
+.browse-icon {
+  color: var(--muted);
+}
+.browse-icon:hover,
+.icon-choice:hover {
+  background: var(--hover);
+  color: var(--ink);
+}
+.icon-choice[aria-pressed="true"] {
+  background: var(--selected);
+}
+.browse-list > .suggestion.indented {
+  margin-left: calc(var(--icon-choice-size) + var(--gap-small));
+}
+/* The icons for one tag: the set, a row of emoji and a field for any emoji. */
+.icon-screen {
+  display: grid;
+  gap: var(--gap);
+}
+.icon-grid {
+  display: grid;
+  grid-template-columns: repeat(
+    var(--icon-grid-columns),
+    var(--icon-choice-size)
+  );
+  justify-content: space-between;
+  row-gap: 2px;
+}
+.icon-grid + .icon-grid {
+  padding-top: var(--gap);
+  border-top: 1px solid var(--soft-line);
+}
+.control::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+.control:disabled {
+  opacity: 0.45;
+}
+/* The buttons share the full width of the column, the main one on the right. */
+/* "Add screenshot" above the buttons: a box like the library's, with the
+   label at the body size. */
+.check-row {
+  display: flex;
+  align-items: center;
+  gap: var(--radius-small);
+  min-height: var(--size-xs);
+  font-size: var(--font-body);
+  line-height: var(--line-body);
+  cursor: pointer;
+}
+.check-row[hidden] {
+  display: none;
+}
+.check-input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.check-box {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--icon-size);
+  height: var(--icon-size);
+  border: 1.5px solid var(--line);
+  border-radius: var(--gap-small);
+  background: var(--control-background);
+  color: var(--primary-text);
+  transition:
+    background-color var(--motion-hover),
+    border-color var(--motion-hover);
+}
+.check-box .icon {
+  visibility: hidden;
+}
+.check-row:hover .check-box {
+  border-color: var(--muted);
+}
+.check-input:checked + .check-box {
+  border-color: var(--primary);
+  background: var(--primary);
+}
+.check-input:checked + .check-box .icon {
+  visibility: visible;
+}
+.check-input:focus-visible + .check-box {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+.panel-footer {
+  display: flex;
+  gap: var(--radius-small);
+}
+.panel-footer .button {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.panel-footer:not(:has(button:not([hidden]))) {
+  display: none;
+}
+.button {
+  height: var(--control-height);
+  padding: 0 var(--space);
+  border: 0;
+  border-radius: var(--radius-pill);
+  font: inherit;
+  font-weight: var(--weight-medium);
+  white-space: nowrap;
+  cursor: pointer;
+}
+button,
+a,
+.control,
+.chip,
+.check-box {
+  transition:
+    background-color var(--motion-hover),
+    color var(--motion-hover),
+    border-color var(--motion-hover);
+}
+.button,
+.icon-button,
+.combo .browse-button {
+  transition:
+    transform var(--motion-press) var(--ease-exit),
+    background-color var(--motion-hover),
+    color var(--motion-hover),
+    border-color var(--motion-hover);
+}
+:is(.button, .icon-button, .combo .browse-button):active:not(:disabled) {
+  transform: scale(var(--press-scale));
+}
+.button:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+.button-primary {
+  background: var(--primary);
+  color: var(--primary-text);
+}
+.button-primary:hover:not(:disabled) {
+  background: var(--primary-hover);
+}
+.button-outline {
+  background: var(--control-background);
+  color: var(--ink);
+}
+.button-outline:hover:not(:disabled) {
+  background: var(--control-hover);
+}
+.card-state {
+  font-size: var(--font-meta);
+  line-height: var(--line-heading);
+}
+.card-state[data-tone="muted"] {
+  color: var(--muted);
+}
+.card-state[data-tone="positive"] {
+  color: var(--positive);
+}
+.field-note {
+  color: var(--negative);
+  font-size: var(--font-meta);
+  line-height: var(--line-heading);
+}
+/* Moving between the fields, a field's list and a tag's icons fades the new
+   screen in, as the library's menus and dialogs arrive. */
+@keyframes screen-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+.browse:not([hidden]),
+.icon-screen:not([hidden]) {
+  animation: screen-in 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .browse:not([hidden]),
+  .icon-screen:not([hidden]) {
+    animation: none;
+  }
+  :is(.button, .icon-button, .combo .browse-button) {
+    transition: none;
+  }
+  :is(.button, .icon-button, .combo .browse-button):active {
+    transform: none;
+  }
+}
+
+/* Fields answer the pointer like the library's. */
+.control:hover:not(:disabled):not(:focus) {
+  background: var(--control-hover);
+}
+/* The page that asks for access to sites, opened in its own tab. */
+.access-page {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  padding: var(--space);
+}
+.access-panel {
+  width: min(100%, 420px);
+}
+.access-heading {
+  font-size: var(--font-heading);
+  font-weight: var(--weight-semibold);
+  line-height: var(--line-heading);
+}
+.access-text {
+  color: var(--muted);
+}

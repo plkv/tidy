@@ -1,0 +1,159 @@
+[
+  {
+    "key": "search",
+    "lucide": "search",
+    "source": "lucide-static",
+    "license": "ISC"
+  },
+  {
+    "key": "bookmark",
+    "lucide": "bookmark",
+    "source": "lucide-static",
+    "license": "ISC"
+  },
+  {
+    "key": "archive",
+    "lucide": "archive",
+    "source": "lucide-static",
+    "license": "ISC"
+  },
+  {
+    "key": "broken-link",
+    "lucide": "unlink",
+    "source": "lucide-static",
+    "license": "ISC"
+  },
+  {
+    "key": "sun",
+    "lucide": "sun",
+    "source": "lucide-static",
+    "license": "ISC"
+  },
+  {
+    "key": "moon",
+    "lucide": "moon",
+    "source": "lucide-static",
+    "license": "ISC"
+  },
+  {
+    "key": "monitor",
+    "lucide": "monitor",
+    "source": "lucide-static",
+    "license": "ISC"
+  },
+  {
+    "key": "tag",
+    "lucide": "tag",
+    "source": "lucide-static",
+    "license": "ISC"
+  },
+  {
+    "key": "chevron-down",
+    "lucide": "chevron-down",
+    "source": "lucide-static",
+    "license": "ISC"
+  },
+  {
+    "key": "more",
+    "lucide": "ellipsis",
+    "source": "lucide-static",
+    "license": "ISC"
+  },
+  {
+    "key": "plus",
+    "lucide": "plus",
+    "source": "lucide-static",
+    "license": "ISC"
+  },
+  {
+    "key": "close",
+    "lucide": "x",
+    "source": "lucide-static",
+    "license": "ISC"
+  },
+  {
+    "key": "check",
+    "lucide": "check",
+    "source": "lucide-static",
+    "license": "ISC"
+  },
+  {
+    "key": "refresh",
+    "lucide": "rotate-cw",
+    "source": "lucide-static",
+    "license": "ISC"
+  },
+  {
+    "key": "settings",
+    "lucide": "settings",
+    "source": "lucide-static",
+    "license": "ISC"
+  },
+  {
+    "key": "undo",
+    "lucide": "undo-2",
+    "source": "lucide-static",
+    "license": "ISC"
+  },
+  {
+    "key": "edit",
+    "lucide": "pencil",
+    "source": "lucide-static",
+    "license": "ISC"
+  },
+  {
+    "key": "trash",
+    "lucide": "trash-2",
+    "source": "lucide-static",
+    "license": "ISC"
+  },
+  {
+    "key": "restore",
+    "lucide": "archive-restore",
+    "source": "lucide-static",
+    "license": "ISC"
+  },
+  {
+    "key": "sidebar",
+    "lucide": "panel-left",
+    "source": "lucide-static",
+    "license": "ISC",
+    "redrawn": true
+  },
+  {
+    "key": "import",
+    "lucide": "upload",
+    "source": "lucide-static",
+    "license": "ISC"
+  },
+  {
+    "key": "export",
+    "lucide": "download",
+    "source": "lucide-static",
+    "license": "ISC"
+  },
+  {
+    "key": "spinner",
+    "lucide": "loader-circle",
+    "source": "lucide-static",
+    "license": "ISC"
+  },
+  {
+    "key": "grid",
+    "lucide": "layout-grid",
+    "source": "lucide-static",
+    "license": "ISC"
+  },
+  {
+    "key": "list",
+    "lucide": "list",
+    "source": "lucide-static",
+    "license": "ISC"
+  },
+  {
+    "key": "open-site",
+    "lucide": "external-link",
+    "source": "lucide-static",
+    "license": "ISC"
+  }
+]

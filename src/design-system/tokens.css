@@ -1,0 +1,293 @@
+@custom-media --touch (hover: none);
+@custom-media --wide (min-width: 1600px);
+@custom-media --compact (max-width: 1180px);
+@custom-media --tablet (max-width: 760px);
+@custom-media --phone (max-width: 530px);
+@custom-media --reduced-motion (prefers-reduced-motion: reduce);
+
+:root {
+  color-scheme: light;
+  --mobile-filter-breakpoint: 760px;
+  --sheet-open-duration: 280ms;
+  --sheet-close-duration: 180ms;
+  --sheet-easing: cubic-bezier(0.22, 1, 0.36, 1);
+  --filter-sheet-max-height: 92dvh;
+  --filter-sheet-width: 480px;
+  --touch-target: 44px;
+  --canvas: #ffffff;
+  --surface: #ffffff;
+  /* Menus and pickers float over the page: a surface of their own and a thin
+     edge, so they stand apart from a sidebar of the same colour. */
+  --menu-surface: var(--surface);
+  --menu-edge: rgb(from var(--ink) r g b / 0.12);
+  /* On a white page a white card has no edge; it gets a light grey of its own. */
+  --card-surface: rgb(from var(--ink) r g b / 0.035);
+  /* The sidebar is the back layer, a shade off the page panel in front. */
+  --sidebar: color-mix(in srgb, var(--ink) 3%, var(--canvas));
+  --main-surface: var(--canvas);
+  --panel-inset: 8px;
+  --radius-panel: 16px;
+  /* Menus and pickers: rounder than the rows inside them. */
+  --radius-menu: 16px;
+  --radius-menu-item: 10px;
+  /* Motion, after CoinWatch: things arrive quickly and settle, leave faster
+     than they came. Reduced motion turns all of it off. */
+  --motion-enter: 280ms;
+  --motion-exit: 180ms;
+  --motion-hint: 160ms;
+  --motion-menu-exit: 150ms;
+  /* The viewfinder line on an empty cover: one pass down or up, and how far
+     from the middle it goes in the icon's 24 units. */
+  --motion-scan: 1600ms;
+  --motion-image: 240ms;
+  --scan-reach: 5px;
+  /* Skeletons breathe between full and this strength, one way per beat. */
+  --motion-skeleton: 900ms;
+  --skeleton-dim: 0.5;
+  /* A skeleton line is as tall as Geist's capitals (710 of 1000 units). */
+  --skeleton-text-height: 0.71em;
+  --meter-height: 6px;
+  /* An on/off switch: a pill track and a round thumb inset by 2px. */
+  --switch-width: 40px;
+  --switch-height: 24px;
+  --switch-thumb: 20px;
+  --switch-off: rgb(from var(--ink) r g b / 0.16);
+  --switch-off-hover: rgb(from var(--ink) r g b / 0.22);
+  --switch-thumb-off: var(--surface);
+  --radius-skeleton: 0.14em;
+  --motion-section: 300ms;
+  --motion-theme: 250ms;
+  --ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --pop-scale: 0.96;
+  --pop-shift: 4px;
+  --motion-press: 100ms;
+  --press-scale: 0.97;
+  --motion-dialog: 320ms;
+  --ease-dialog: cubic-bezier(0.32, 0.72, 0, 1);
+  --dialog-tilt: -8deg;
+  --dialog-perspective: 1000px;
+  --sidebar-duration: 400ms;
+  --segment-duration: 240ms;
+  --sidebar-easing: cubic-bezier(0.22, 1, 0.36, 1);
+  --control-background: rgb(from var(--ink) r g b / 0.065);
+  /* Hover on a filled control: one step darker than its fill. */
+  --control-hover: rgb(from var(--ink) r g b / 0.1);
+  --card-hover: rgb(from var(--ink) r g b / 0.055);
+  /* Fills for red controls: the same red, faint, so red never sits on grey. */
+  --negative-fill: rgb(from var(--negative) r g b / 0.1);
+  --negative-fill-hover: rgb(from var(--negative) r g b / 0.16);
+  --warning-fill: rgb(from var(--warning) r g b / 0.12);
+  /* An empty cover is its own grey, apart from the page and the card. */
+  --cover-empty: rgb(from var(--ink) r g b / 0.06);
+  --range-fill-background: var(--surface);
+  --font-sidebar-heading: var(--type-xs);
+  --range-thumb: 32px;
+  --range-grip-width: 2px;
+  --range-grip-height: 14px;
+  --ink: #0d0d0d;
+  /* Sentiment colours from CoinWatch: vivid, unmistakable hues. */
+  --positive: #008e14;
+  --warning: #ca6106;
+  --negative: #d4181f;
+  --shadow-ink: #000000;
+  --muted: rgb(from var(--ink) r g b / 0.62);
+  --faint: rgb(from var(--ink) r g b / 0.42);
+  --line: rgb(from var(--ink) r g b / 0.12);
+  --soft-line: rgb(from var(--ink) r g b / 0.08);
+  --hover: rgb(from var(--ink) r g b / 0.045);
+  --selected: rgb(from var(--ink) r g b / 0.075);
+  --chip: rgb(from var(--ink) r g b / 0.055);
+  --overlay: rgb(from var(--shadow-ink) r g b / 0.36);
+  --primary: var(--ink);
+  --primary-text: var(--canvas);
+  --primary-hover: rgb(from var(--ink) r g b / 0.85);
+  --primary-active: rgb(from var(--ink) r g b / 0.75);
+  --contact-shadow: 0 var(--px-2) var(--px-8)
+    rgb(from var(--shadow-ink) r g b / 0.12);
+  /* Floating menus, pickers and notices: a wide, faint shadow that lifts
+     them off the page without a dark rim at the edge. */
+  --menu-shadow:
+    0 12px 32px -8px rgb(from var(--shadow-ink) r g b / 0.14),
+    0 2px 6px rgb(from var(--shadow-ink) r g b / 0.04);
+  /* Geist with the alternate a (ss02), l (ss03), I (ss05) and round dots
+     (ss08). */
+  --font: "Geist", sans-serif;
+  --font-features: "ss02" 1, "ss03" 1, "ss05" 1, "ss08" 1;
+  /* Type scale: six sizes. Roles below point at them; hierarchy comes from
+     weight and colour, not from more sizes. */
+  --type-xs: 12px;
+  --type-s: 14px;
+  --type-m-minus: 15px;
+  --type-m: 16px;
+  --type-l: 20px;
+  --type-display: 48px;
+  --font-body: var(--type-m);
+  --font-meta: var(--type-m-minus);
+  --font-sidebar: var(--type-s);
+  --line-sidebar: 20px;
+  --font-tag: var(--type-s);
+  --font-caption: var(--type-s);
+  --font-card-text: var(--type-m-minus);
+  /* The page title and the name in the sidebar share one size and weight. */
+  --font-title: var(--type-l);
+  --font-title-mobile: var(--type-l);
+  --font-dialog: var(--type-l);
+  --font-brand: var(--type-l);
+  --font-empty: var(--type-display);
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --line-body: 1.5;
+  --line-heading: 1.3;
+  --tracking-heading: -0.5px;
+  --px-1: 1px;
+  --px-2: 2px;
+  --px-3: 3px;
+  --px-4: 4px;
+  --px-6: 6px;
+  --px-8: 8px;
+  --px-10: 10px;
+  --px-12: 12px;
+  --px-14: 14px;
+  --px-16: 16px;
+  --px-18: 18px;
+  --px-20: 20px;
+  --px-22: 22px;
+  --px-24: 24px;
+  --px-28: 28px;
+  --px-32: 32px;
+  --px-36: 36px;
+  --px-40: 40px;
+  --px-48: 48px;
+  --px-64: 64px;
+  --radius-small: 8px;
+  --radius-row: 12px;
+  --radius-card: 16px;
+  --radius-dialog: 20px;
+  --radius-pill: 999px;
+  /* Control heights: xs for actions inside a row, sm for icon buttons and
+     compact controls, md for buttons, fields and switches side by side, lg
+     for a large field. */
+  --size-xs: 28px;
+  --size-sm: 32px;
+  --size-md: 40px;
+  --size-lg: 48px;
+  --kit-label-width: 168px;
+  --kit-search-width: 240px;
+  --control-height: var(--size-md);
+  --input-height: var(--size-md);
+  /* Rows of a list: sidebar rows, menu items, picker options. */
+  --row-height: 36px;
+  --nav-height: var(--row-height);
+  --sidebar-width: 248px;
+  --sidebar-width-compact: 224px;
+  --sidebar-inset: 8px;
+  --nav-padding-y: 6px;
+  --nav-padding-x: 8px;
+  --nav-action-size: var(--size-xs);
+  --card-size-1: 240px;
+  --card-size-2: 264px;
+  --card-size-3: 288px;
+  --card-size-4: 360px;
+  --card-size-5: 440px;
+  --card-min-width: var(--card-size-3);
+  --range-width: 144px;
+  --title-lines: 2;
+  --card-gap-x: 16px;
+  --card-gap-y: 18px;
+  --card-padding: 12px;
+  --card-aspect: 8 / 5;
+  --content-max: 1800px;
+  --dialog-add-width: 480px;
+  --dialog-detail-width: 640px;
+  --sort-width: 164px;
+  --icon-size: 20px;
+  /* In icon grid units (24). Every icon draws a line of about 1.4px, as in
+     the ChatGPT sidebar: 1.75 at 20px, 2.125 at 16px. */
+  --icon-stroke: 1.75;
+  --icon-stroke-small: 2.125;
+  --icon-stroke-large: 1.25;
+  --icon-small: 16px;
+  /* Sidebar rows: 14px text sits beside a 16px icon. */
+  --nav-icon-size: 16px;
+  /* The page starts close to the top; the name in the sidebar sits on the
+     baseline of the page title. */
+  --main-top: 16px;
+  --brand-avatar-size: 36px;
+  --select-mark-size: 18px;
+  --radius-select: 5px;
+  --select-outline: 2px;
+  --select-outline-offset: 2px;
+  /* A chosen box's edge: a see-through grey shows on a light picture and
+     on a dark one alike. */
+  --select-mark-chosen-border: rgb(128 128 128 / 0.5);
+  --table-site-share: 45%;
+  --table-category-width: 6em;
+  --table-added-width: 7.5em;
+  --table-thumb-width: 64px;
+  --table-site-max: 420px;
+  --brand-baseline-shift: 18.5px;
+  /* The first sidebar row lines up with the search field across the way. */
+  --sidebar-nav-gap: 27.5px;
+  /* A tag's icon on a 14px tag. An emoji glyph sits inside empty space of its
+     own, so it is set 10% larger than the box to look as big as a set icon. */
+  --tag-icon-size: 14px;
+  --tag-emoji-scale: 1.1;
+  --icon-choice-size: var(--size-sm);
+  --icon-grid-columns: 8;
+  --icon-disclosure-size: var(--icon-small);
+  --filter-chip-height: var(--size-xs);
+  --login-width: 360px;
+  --chip-control-size: var(--size-sm);
+  --menu-max-height: 300px;
+  --picker-width: 320px;
+  --scroll-fade-size: 16px;
+  --fade-transparent: rgb(from var(--canvas) r g b / 0);
+  --icon-large: 48px;
+  --empty-height: 52vh;
+  --image-control-background: rgb(from var(--surface) r g b / 0.94);
+  --image-control-size: var(--size-sm);
+  --focus-width: 1px;
+  --focus-offset: 1px;
+  --focus-color: rgb(from var(--ink) r g b / 0.6);
+  --focus-border: rgb(from var(--ink) r g b / 0.35);
+  /* Hovers and the fades they bring: a colour step, never a jump. */
+  --transition-fast: 100ms;
+  --spin-duration: 900ms;
+  --progress-duration: 1500ms;
+  --opacity-disabled: 0.45;
+  --z-card-link: 1;
+  --z-card-control: 2;
+  --z-menu: 60;
+  --z-overlay: 50;
+  --z-dialog: 51;
+  --z-toast: 100;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  /* A dark thumb would vanish into the off track. */
+  --switch-thumb-off: rgb(from var(--ink) r g b / 0.7);
+  --canvas: #0e0e0e;
+  --surface: #171717;
+  --menu-surface: #212121;
+  --card-surface: var(--surface);
+  --menu-edge: rgb(from var(--ink) r g b / 0.14);
+  --sidebar: #080808;
+  --control-background: rgb(from var(--ink) r g b / 0.1);
+  --control-hover: rgb(from var(--ink) r g b / 0.15);
+  --card-hover: color-mix(in srgb, var(--ink) 4%, var(--surface));
+  --cover-empty: rgb(from var(--ink) r g b / 0.09);
+  --range-fill-background: rgb(from var(--ink) r g b / 0.22);
+  --ink: #ededed;
+  --positive: #16b225;
+  --warning: #e3b400;
+  --negative: #fc2d2f;
+  --negative-fill: rgb(from var(--negative) r g b / 0.12);
+  --negative-fill-hover: rgb(from var(--negative) r g b / 0.2);
+  --chip: rgb(from var(--ink) r g b / 0.075);
+  --overlay: rgb(from var(--shadow-ink) r g b / 0.6);
+  --menu-shadow:
+    0 12px 32px -8px rgb(from var(--shadow-ink) r g b / 0.5),
+    0 2px 6px rgb(from var(--shadow-ink) r g b / 0.2);
+}

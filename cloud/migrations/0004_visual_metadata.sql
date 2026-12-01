@@ -1,0 +1,2 @@
+ALTER TABLE bookmarks ADD COLUMN fonts_json TEXT NOT NULL DEFAULT '[]';
+ALTER TABLE bookmarks ADD COLUMN colors_json TEXT NOT NULL DEFAULT '[]';

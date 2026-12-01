@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Tidy</title>
+    <link rel="stylesheet" href="panel.css" />
+    <script type="module" src="access.js"></script>
+  </head>
+  <body class="access-page">
+    <main class="panel access-panel">
+      <h1 class="access-heading">Tidy opens on sites you open from the library</h1>
+      <p class="access-text">
+        Chrome asks once for access to sites, so Tidy can open its panel on a
+        tab it opened for you.
+      </p>
+      <p id="status" class="status" role="status" hidden></p>
+      <footer class="panel-footer">
+        <button id="cancel" class="button button-outline" type="button">
+          Cancel
+        </button>
+        <button id="allow" class="button button-primary" type="button">
+          Allow
+        </button>
+      </footer>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,56 @@
+import { canonicalFontNames } from "./font-names.js";
+export const bookmarkListColumns = [
+  "id",
+  "url",
+  "capture_url",
+  "title",
+  "title_locked",
+  "description",
+  "created_at",
+  "archived_at",
+  "health",
+  "failure_count",
+  "checked_at",
+  "next_check_at",
+  "http_status",
+  "health_error",
+  "screenshot",
+  "og_image_url",
+  "screenshot_at",
+  "next_screenshot_at",
+  "capture_error",
+  "tags_locked",
+  "site_type_locked",
+  "industry_locked",
+  "tagged_at",
+  "tag_error",
+  "site_type",
+  "page_type",
+  "fonts_json",
+  "fonts_locked",
+  "detected_fonts_json",
+  "colors_json",
+  "source_id",
+  "source_collection_id",
+  "source_collection",
+  "sources_json",
+].join(",");
+export function bookmarkView(row, tags = [], jobs = []) {
+  const {
+    content,
+    fonts_json,
+    detected_fonts_json,
+    colors_json,
+    sources_json,
+    ...rest
+  } = row;
+  return {
+    ...rest,
+    detected_fonts: canonicalFontNames(JSON.parse(detected_fonts_json || "[]")),
+    fonts: canonicalFontNames(JSON.parse(fonts_json || "[]")),
+    colors: JSON.parse(colors_json || "[]"),
+    sources: JSON.parse(sources_json || "[]"),
+    tags,
+    jobs,
+  };
+}
