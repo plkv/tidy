@@ -2,7 +2,19 @@
 
 A personal bookmark library with rendered homepage covers, searchable tags, scheduled screenshot refresh and website checks.
 
-Tidy runs on the Cloudflare free plan behind a shared password; cloud schedules keep running while your computer is off. To set up your own copy, follow [docs/setup-prompt.md](docs/setup-prompt.md).
+Tidy runs on the Cloudflare free plan behind a shared password; cloud schedules keep running while your computer is off.
+
+## Set up your own copy
+
+You need a free Cloudflare account, Node.js 22.13 or later and Google Chrome.
+
+1. Clone the repository and run `npm install`.
+2. Open the folder in Claude Code or Codex and give it [docs/setup-prompt.md](docs/setup-prompt.md). The agent creates the database and storage in your Cloudflare account, sets your own password and deploys. It keeps keys in a file, not in chat, and asks you before every deploy.
+3. Open the address it prints, sign in with your password and add a site. Its screenshot and category usually arrive within 15 minutes.
+4. Turn on Developer mode in chrome://extensions and load the `extension` folder to save sites from any tab. The agent has already pointed it at your copy.
+5. To share a view, filter the library and click Share. The link opens that view without your password.
+
+You can also follow docs/setup-prompt.md step by step yourself.
 
 ## Run the local preview
 
