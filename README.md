@@ -4,6 +4,15 @@ A personal bookmark library with rendered homepage covers, searchable tags, sche
 
 Tidy runs on the Cloudflare free plan behind a shared password; cloud schedules keep running while your computer is off.
 
+<img src="docs/screenshots/library-light.png" alt="The library filtered to portfolios of designers, shown as screenshot cards with category, industry, fonts and colours" width="100%">
+
+<img src="docs/screenshots/library-dark.png" alt="The library in the dark theme, filtered to fintech landing pages" width="100%">
+
+<p>
+  <img src="docs/screenshots/extension.png" alt="The browser extension on a saved site, with its category, industries and tags" width="49%">
+  <img src="docs/screenshots/shared-phone.png" alt="A shared link to a selection, open on a phone without the password" width="49%">
+</p>
+
 ## Set up your own copy
 
 You need a free Cloudflare account, Node.js 22.13 or later and Google Chrome.
