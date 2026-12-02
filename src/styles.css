@@ -204,6 +204,22 @@ a,
 .app-shell[data-sidebar="closed"] {
   --sidebar-column: 0px;
 }
+/* A shared selection has no sidebar: the page takes the whole width. */
+.shared-shell {
+  grid-template-columns: minmax(0, 1fr);
+}
+/* Its logo stands over the title, the mark on the page's left edge. */
+.shared-brand {
+  margin-bottom: var(--px-16);
+}
+.shared-brand .brand {
+  padding-inline: 0;
+}
+/* The bookmark fills 22 to 78 of its square: the square steps left by that
+   margin so the drawn edge lines up with the title. */
+.shared-brand .brand-avatar {
+  margin-inline-start: calc(var(--brand-avatar-size) * -0.22);
+}
 .sidebar {
   width: var(--sidebar-column-open, var(--sidebar-width));
   height: 100dvh;
@@ -1908,6 +1924,11 @@ textarea {
   padding: var(--px-16) var(--px-24);
   border-top: var(--px-1) solid var(--soft-line);
 }
+.detail-footer-error {
+  align-self: center;
+  margin-right: auto;
+  min-width: 0;
+}
 .detail-disclosure {
   min-width: 0;
 }
@@ -2451,6 +2472,35 @@ textarea {
 .settings-actions {
   display: flex;
   flex-wrap: wrap;
+  gap: var(--px-8);
+}
+/* A shared link: its name opens it, the count is its sites; the buttons stay
+   on the right and the name gives way. */
+.share-row {
+  align-items: center;
+}
+.share-name {
+  display: flex;
+  align-items: baseline;
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+}
+.share-name:hover .share-title {
+  color: var(--muted);
+}
+.share-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.share-row .settings-actions {
+  flex: none;
+}
+/* The header's buttons: Share beside the main action, which stays right. */
+.page-actions {
+  display: flex;
+  flex: none;
   gap: var(--px-8);
 }
 .settings-row .select-wrapper {

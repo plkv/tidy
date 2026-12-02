@@ -37,6 +37,8 @@ type Props = {
   selected: boolean;
   selecting: boolean;
   onSelect: (id: string, range: boolean) => void;
+  // A shared selection: the card opens the site and offers no changes.
+  shared?: boolean;
 };
 export function BookmarkCard({
   bookmark,
@@ -54,6 +56,7 @@ export function BookmarkCard({
   selected,
   selecting,
   onSelect,
+  shared = false,
 }: Props) {
   const capturing = bookmark.jobs.some(
     (job) =>
@@ -80,23 +83,36 @@ export function BookmarkCard({
       data-selected={selected || undefined}
       data-selecting={selecting || undefined}
     >
-      <button
-        type="button"
-        className="card-hitarea"
-        disabled={busy}
-        aria-label={`${copy.edit}: ${bookmark.title}`}
-        onClick={(event) =>
-          selecting
-            ? onSelect(bookmark.id, event.shiftKey)
-            : onDetails(bookmark.id)
-        }
-      />
-      <div className="card-cover">
-        <SelectBox
-          checked={selected}
-          label={copy.select(bookmark.title)}
-          onToggle={(range) => onSelect(bookmark.id, range)}
+      {shared ? (
+        <a
+          className="card-hitarea"
+          href={bookmark.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          tabIndex={-1}
+          aria-hidden="true"
         />
+      ) : (
+        <button
+          type="button"
+          className="card-hitarea"
+          disabled={busy}
+          aria-label={`${copy.edit}: ${bookmark.title}`}
+          onClick={(event) =>
+            selecting
+              ? onSelect(bookmark.id, event.shiftKey)
+              : onDetails(bookmark.id)
+          }
+        />
+      )}
+      <div className="card-cover">
+        {!shared && (
+          <SelectBox
+            checked={selected}
+            label={copy.select(bookmark.title)}
+            onToggle={(range) => onSelect(bookmark.id, range)}
+          />
+        )}
         <a
           className="card-cover-link"
           href={bookmark.url}
@@ -106,42 +122,44 @@ export function BookmarkCard({
         >
           <Cover bookmark={bookmark} />
         </a>
-        <div className="card-actions" data-active={refreshing || undefined}>
-          {fix === "tidy" && (
-            <Button
+        {!shared && (
+          <div className="card-actions" data-active={refreshing || undefined}>
+            {fix === "tidy" && (
+              <Button
+                variant="image"
+                size="icon"
+                className="card-icon-button"
+                aria-label={`${copy.openInTidy}: ${bookmark.title}`}
+                tip={copy.openInTidy}
+                onClick={() => onOpenInTidy(bookmark)}
+              >
+                <Icon name="open-site" />
+              </Button>
+            )}
+            {fix === "refresh" && (
+              <Button
+                variant="image"
+                size="icon"
+                className="card-icon-button"
+                aria-label={`${refreshLabel}: ${bookmark.title}`}
+                tip={refreshLabel}
+                data-spinning={refreshing || capturing || undefined}
+                disabled={busy || refreshing || capturing}
+                onClick={() => onRefresh(bookmark)}
+              >
+                <Icon name="refresh" />
+              </Button>
+            )}
+            <SiteActions
+              bookmark={bookmark}
+              busy={busy}
               variant="image"
-              size="icon"
-              className="card-icon-button"
-              aria-label={`${copy.openInTidy}: ${bookmark.title}`}
-              tip={copy.openInTidy}
-              onClick={() => onOpenInTidy(bookmark)}
-            >
-              <Icon name="open-site" />
-            </Button>
-          )}
-          {fix === "refresh" && (
-            <Button
-              variant="image"
-              size="icon"
-              className="card-icon-button"
-              aria-label={`${refreshLabel}: ${bookmark.title}`}
-              tip={refreshLabel}
-              data-spinning={refreshing || capturing || undefined}
-              disabled={busy || refreshing || capturing}
-              onClick={() => onRefresh(bookmark)}
-            >
-              <Icon name="refresh" />
-            </Button>
-          )}
-          <SiteActions
-            bookmark={bookmark}
-            busy={busy}
-            variant="image"
-            buttonClassName="card-icon-button"
-            onDetails={onDetails}
-            onDelete={onDelete}
-          />
-        </div>
+              buttonClassName="card-icon-button"
+              onDetails={onDetails}
+              onDelete={onDelete}
+            />
+          </div>
+        )}
       </div>
       <div className="card-body">
         <div className="card-heading">
@@ -151,7 +169,7 @@ export function BookmarkCard({
           <div className="card-domain">{hostname(bookmark.url)}</div>
         </div>
         <div className="card-tags">
-          {needsClassificationReview(bookmark) && (
+          {!shared && needsClassificationReview(bookmark) && (
             <Tag className="tag-placeholder tag-review" onClick={onReview}>
               {copy.taggingPaused}
             </Tag>
@@ -174,12 +192,18 @@ export function BookmarkCard({
               {industryLabel(topic.tag)}
             </Tag>
           ))}
-          {bookmark.tags.length > limits.visibleTopics && (
-            <Tag onClick={() => onDetails(bookmark.id)}>
-              +{bookmark.tags.length - limits.visibleTopics}
-            </Tag>
-          )}
-          {!needsClassificationReview(bookmark) &&
+          {bookmark.tags.length > limits.visibleTopics &&
+            (shared ? (
+              <span className="tag">
+                +{bookmark.tags.length - limits.visibleTopics}
+              </span>
+            ) : (
+              <Tag onClick={() => onDetails(bookmark.id)}>
+                +{bookmark.tags.length - limits.visibleTopics}
+              </Tag>
+            ))}
+          {!shared &&
+            !needsClassificationReview(bookmark) &&
             !isParked(bookmark) &&
             !bookmark.tags.length &&
             !bookmark.site_type && (

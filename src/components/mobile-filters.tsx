@@ -6,7 +6,7 @@ import { Input } from "./ui/input";
 import { NavItem } from "./ui/nav-item";
 import { TagIconPicker } from "./tag-icon-picker";
 import { ColorSwatch } from "./bookmarks/visual-metadata";
-import { shadeSwatch } from "../lib/color";
+import { shadeSwatch } from "../../shared/color.js";
 import { FilterSection } from "./ui/filter-section";
 import { copy } from "../content";
 import { categoryLabel, industryLabel } from "../../shared/classification.js";

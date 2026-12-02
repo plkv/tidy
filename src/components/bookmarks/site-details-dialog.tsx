@@ -5,7 +5,7 @@ import {
   siteFix,
 } from "../../../shared/problems.js";
 import { openInTidy } from "../../lib/tidy";
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { canonicalFontNames } from "../../../shared/font-names.js";
 import {
   topicVocabulary,
@@ -59,7 +59,9 @@ export function Details({
     [address, setAddress] = useState(bookmark.url),
     [dirty, setDirty] = useState(false),
     [busy, setBusy] = useState(""),
-    [error, setError] = useState("");
+    [error, setError] = useState(""),
+    [addressError, setAddressError] = useState("");
+  const addressField = useRef<HTMLInputElement>(null);
   const review = needsClassificationReview(bookmark);
   const currentTags = split.industries.join(","),
     currentLabels = split.labels.join(","),
@@ -102,6 +104,7 @@ export function Details({
     event.preventDefault();
     setBusy("save");
     setError("");
+    setAddressError("");
     try {
       const patch: Record<string, unknown> = {};
       if (review && !dirty) {
@@ -123,7 +126,14 @@ export function Details({
       await reload();
       notify({ text: copy.updated });
     } catch (e) {
-      setError((e as Error).message);
+      const failure = e as Error & { field?: string };
+      // A refused address is shown under its field, which is scrolled into
+      // view: the form below it can be long.
+      if (failure.field === "url") {
+        setAddressError(failure.message);
+        addressField.current?.focus();
+        addressField.current?.scrollIntoView({ block: "center" });
+      } else setError(failure.message);
     } finally {
       setBusy("");
     }
@@ -199,14 +209,29 @@ export function Details({
                   {copy.address}
                 </label>
                 <Input
+                  ref={addressField}
                   id="site-address"
                   form={formId}
                   type="url"
                   value={address}
-                  onChange={(e) => change(setAddress)(e.target.value)}
+                  onChange={(e) => {
+                    setAddressError("");
+                    change(setAddress)(e.target.value);
+                  }}
                   required
                   maxLength={limits.urlLength}
+                  aria-invalid={addressError ? true : undefined}
+                  aria-describedby={addressError ? `${formId}-address` : undefined}
                 />
+                {addressError && (
+                  <p
+                    id={`${formId}-address`}
+                    role="alert"
+                    className="error-message"
+                  >
+                    {addressError}
+                  </p>
+                )}
               </div>
               <Status health={bookmark.health} parked={isParked(bookmark)} />
               <form id={formId} onSubmit={save} className="detail-form">
@@ -340,15 +365,17 @@ export function Details({
                       ))}
                   </div>
                 </section>
-                {error && (
-                  <p role="alert" className="error-message">
-                    {error}
-                  </p>
-                )}
               </form>
             </div>
           </div>
           <div className="detail-footer">
+            {/* Beside the buttons, so a failed save is seen however far the
+                form is scrolled. */}
+            {error && (
+              <p role="alert" className="error-message detail-footer-error">
+                {error}
+              </p>
+            )}
             {/* Closing without saving drops the changes. */}
             <Dialog.Close asChild>
               <Button variant="outline" disabled={busy === "save"}>

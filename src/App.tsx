@@ -13,7 +13,7 @@ import { BookmarkCard } from "./components/bookmarks/bookmark-card";
 import { AddDialog } from "./components/bookmarks/add-site-dialog";
 import { Details } from "./components/bookmarks/site-details-dialog";
 import { ColorSwatch } from "./components/bookmarks/visual-metadata";
-import { shadeSwatch } from "./lib/color";
+import { shadeSwatch } from "../shared/color.js";
 import { Notice } from "./components/notice";
 import { SettingsPage } from "./components/settings-page";
 import { KitPage } from "./components/kit-page";
@@ -40,6 +40,8 @@ import { useTheme } from "./design-system/theme";
 import { categoryLabel, industryLabel } from "../shared/classification.js";
 import { pageLabel } from "../shared/pages.js";
 import type { View } from "./types";
+import { viewTitle } from "./lib/view-title";
+import { useShares, sharedSites } from "./hooks/use-shares";
 
 const viewFromHash = (): View =>
   typeof window === "undefined"
@@ -72,9 +74,15 @@ export default function App() {
       );
     setView(next);
   };
+  const shares = useShares({
+    bookmarks: library.bookmarks,
+    notify: library.setNotice,
+  });
   useEffect(() => {
-    if (view === "settings" && !library.local) void library.loadSettings();
-  }, [view, library.local, library.loadSettings]);
+    if (view !== "settings" || library.local) return;
+    void library.loadSettings();
+    void shares.load();
+  }, [view, library.local, library.loadSettings, shares.load]);
   const toLibrary =
     <T extends unknown[]>(action: (...args: T) => void) =>
     (...args: T) => {
@@ -106,18 +114,13 @@ export default function App() {
   const { setTheme } = useTheme();
   const { gridSize } = useGridSize();
   const cardFields = useCardFields();
-  const title =
-    library.font ||
-    (library.color && copy.colorName(library.color)) ||
-    (library.tag
-      ? copy.tagTitle(industryLabel(library.tag))
-      : library.siteType
-        ? copy.typeTitle(categoryLabel(library.siteType))
-        : library.filter === "review"
-          ? copy.reviewTitle
-          : library.filter === "dead"
-            ? copy.unavailableTitle
-            : copy.title);
+  const title = viewTitle({
+    font: library.font,
+    color: library.color,
+    tag: library.tag,
+    siteType: library.siteType,
+    filter: library.filter,
+  });
   const [sidebarOpen, setSidebarOpen] = useSidebarOpen();
   const [viewMode, setViewMode] = useViewMode();
   // Sites chosen for group actions, in the order they are shown; Shift chooses
@@ -273,6 +276,12 @@ export default function App() {
                   cardFieldsHidden={cardFields.hidden}
                   onCardField={cardFields.setShown}
                   onImport={() => library.fileInput.current?.click()}
+                  shares={shares.shares}
+                  shareCount={(share) =>
+                    sharedSites(library.bookmarks, share.view).length
+                  }
+                  onCopyShare={(share) => void shares.copyLink(share)}
+                  onRemoveShare={(share) => void shares.remove(share)}
                   onBack={() => openView("library")}
                 />
               ) : (
@@ -293,12 +302,35 @@ export default function App() {
                         </span>
                       </h1>
                     </div>
-                    <Button
-                      disabled={library.readOnly || !library.loaded}
-                      onClick={() => library.setAddOpen(true)}
-                    >
-                      {copy.add}
-                    </Button>
+                    <div className="page-actions">
+                      {/* Review and Unavailable are the owner's own work
+                          lists: only the library's views are shared. */}
+                      {!library.local && library.filter === "all" && (
+                        <Button
+                          variant="outline"
+                          disabled={library.readOnly || !library.loaded}
+                          onClick={() =>
+                            void shares.share({
+                              siteType: library.siteType,
+                              pageType: library.pageType,
+                              tag: library.tag,
+                              font: library.font,
+                              color: library.color,
+                              query: library.query,
+                              sort: library.sort,
+                            })
+                          }
+                        >
+                          {copy.share}
+                        </Button>
+                      )}
+                      <Button
+                        disabled={library.readOnly || !library.loaded}
+                        onClick={() => library.setAddOpen(true)}
+                      >
+                        {copy.add}
+                      </Button>
+                    </div>
                   </header>
                   <LibraryToolbar
                     query={library.query}

@@ -14,9 +14,8 @@ export const colorFamilies = [
   "black",
   "gray",
   "white",
-] as const;
-export type ColorFamily = (typeof colorFamilies)[number];
-const hued: ColorFamily[] = [
+];
+const hued = [
   "red",
   "orange",
   "yellow",
@@ -25,10 +24,11 @@ const hued: ColorFamily[] = [
   "purple",
   "pink",
 ];
-const withoutDark: ColorFamily[] = ["orange", "yellow"];
+const withoutDark = ["orange", "yellow"];
 
 // Every step in the order of the spectrum, pale to dark within a family.
-export const colorShades: string[] = colorFamilies.flatMap((family) =>
+/** @type {string[]} */
+export const colorShades = colorFamilies.flatMap((family) =>
   hued.includes(family)
     ? [
         `pale-${family}`,
@@ -39,7 +39,8 @@ export const colorShades: string[] = colorFamilies.flatMap((family) =>
 );
 
 // A typical shade per step, shown beside its name.
-export const shadeSwatch: Record<string, string> = {
+/** @type {Record<string, string>} */
+export const shadeSwatch = {
   "pale-red": "#f4a3a0",
   red: "#e5342b",
   "dark-red": "#7a1712",
@@ -65,13 +66,16 @@ export const shadeSwatch: Record<string, string> = {
   white: "#f7f7f7",
 };
 
-const cache = new Map<string, string | null>();
+/** @type {Map<string, string | null>} */
+const cache = new Map();
 
-export function colorShade(hex: string): string | null {
+/** @param {string} hex @returns {string | null} */
+export function colorShade(hex) {
   const key = hex.toLowerCase();
-  if (cache.has(key)) return cache.get(key)!;
+  if (cache.has(key)) return cache.get(key) ?? null;
   const match = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/.exec(key);
-  let shade: string | null = null;
+  /** @type {string | null} */
+  let shade = null;
   if (match) {
     const [r, g, b] = match.slice(1).map((h) => parseInt(h, 16) / 255);
     const max = Math.max(r, g, b);
@@ -87,7 +91,7 @@ export function colorShade(hex: string): string | null {
           : max === g
             ? 60 * ((b - r) / chroma) + 120
             : 60 * ((r - g) / chroma) + 240;
-      const family: ColorFamily =
+      const family =
         hue < 15 || hue >= 345
           ? "red"
           : hue < 45
@@ -116,7 +120,8 @@ export function colorShade(hex: string): string | null {
 }
 
 // OKLab, where a straight distance follows how different two colours look.
-function oklab(hex: string) {
+/** @param {string} hex */
+function oklab(hex) {
   const [r, g, b] = [1, 3, 5].map((i) => {
     const c = parseInt(hex.slice(i, i + 2), 16) / 255;
     return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
@@ -136,10 +141,14 @@ export const sameColorDistance = 0.06;
 
 // The colours a site shows on its card: its backgrounds and accents, not the
 // colour of its text, and only one of any colours that look alike.
-export function visibleColors<T extends { hex: string; role?: string }>(
-  colors: T[],
-): T[] {
-  const shown: { color: T; lab: number[] }[] = [];
+/**
+ * @template {{ hex: string, role?: string }} T
+ * @param {T[]} colors
+ * @returns {T[]}
+ */
+export function visibleColors(colors) {
+  /** @type {{ color: T, lab: number[] }[]} */
+  const shown = [];
   for (const color of colors) {
     if (!/^#[0-9a-f]{6}$/i.test(color.hex) || color.role === "text") continue;
     const lab = oklab(color.hex.toLowerCase());

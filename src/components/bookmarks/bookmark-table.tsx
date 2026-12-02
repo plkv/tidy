@@ -30,6 +30,8 @@ type Props = {
   // Every shown site is chosen; the header box chooses all or none.
   allChosen: boolean;
   onChooseAll: () => void;
+  // A shared selection: rows open their site and offer no changes.
+  shared?: boolean;
 };
 
 // A column heading that orders the list by it. The chevron shows on the
@@ -77,6 +79,7 @@ export function BookmarkTable({
   onSort,
   allChosen,
   onChooseAll,
+  shared = false,
 }: Props) {
   // A column is in use in either direction; a click on it turns it round.
   const by = (column: string) => sort === column || sort === `${column}-desc`;
@@ -90,13 +93,15 @@ export function BookmarkTable({
             className="column-site"
             aria-sort={ariaSort(by("name"), sort === "name-desc")}
           >
-            <span className="row-select">
-              <SelectBox
-                checked={allChosen}
-                label={allChosen ? copy.deselectAll : copy.selectAll}
-                onToggle={onChooseAll}
-              />
-            </span>
+            {!shared && (
+              <span className="row-select">
+                <SelectBox
+                  checked={allChosen}
+                  label={allChosen ? copy.deselectAll : copy.selectAll}
+                  onToggle={onChooseAll}
+                />
+              </span>
+            )}
             <div className="table-heading-site">
               <span className="table-thumb-slot" />
               <SortHeading
@@ -135,9 +140,11 @@ export function BookmarkTable({
               onSort={() => onSort(sort === "newest" ? "oldest" : "newest")}
             />
           </th>
-          <th className="column-actions">
-            <span className="sr-only">{copy.actions}</span>
-          </th>
+          {!shared && (
+            <th className="column-actions">
+              <span className="sr-only">{copy.actions}</span>
+            </th>
+          )}
         </tr>
       </thead>
       <tbody>
@@ -154,7 +161,7 @@ export function BookmarkTable({
                 // Menus open in a portal, and their clicks reach the row too.
                 const target = event.target as HTMLElement;
                 if (!event.currentTarget.contains(target)) return;
-                if (target.closest("button, a")) return;
+                if (target.closest("button, a") || shared) return;
                 if (selecting) onSelect(bookmark.id, event.shiftKey);
                 else onDetails(bookmark.id);
               }}
@@ -162,13 +169,15 @@ export function BookmarkTable({
               <td className="column-site">
                 {/* The box to choose the row sits in the page margin beside
                     the row, so the row keeps no empty column for it. */}
-                <span className="row-select">
-                  <SelectBox
-                    checked={chosen.has(bookmark.id)}
-                    label={copy.select(bookmark.title)}
-                    onToggle={(range) => onSelect(bookmark.id, range)}
-                  />
-                </span>
+                {!shared && (
+                  <span className="row-select">
+                    <SelectBox
+                      checked={chosen.has(bookmark.id)}
+                      label={copy.select(bookmark.title)}
+                      onToggle={(range) => onSelect(bookmark.id, range)}
+                    />
+                  </span>
+                )}
                 <div className="table-site">
                   <span className="table-thumb-slot">
                     <a
@@ -226,16 +235,18 @@ export function BookmarkTable({
                 </div>
               </td>
               <td className="column-added">{date(bookmark.created_at)}</td>
-              <td className="column-actions">
-                <SiteActions
-                  bookmark={bookmark}
-                  busy={busy(bookmark)}
-                  variant="ghost"
-                  buttonClassName="table-menu"
-                  onDetails={onDetails}
-                  onDelete={onDelete}
-                />
-              </td>
+              {!shared && (
+                <td className="column-actions">
+                  <SiteActions
+                    bookmark={bookmark}
+                    busy={busy(bookmark)}
+                    variant="ghost"
+                    buttonClassName="table-menu"
+                    onDetails={onDetails}
+                    onDelete={onDelete}
+                  />
+                </td>
+              )}
             </tr>
           );
         })}

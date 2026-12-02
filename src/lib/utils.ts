@@ -30,7 +30,11 @@ export async function api<T>(url: string, options?: RequestInit): Promise<T> {
     return new Promise<T>(() => {});
   }
   const data = await responseJson<T & { error?: string }>(response);
-  if (!response.ok) throw new Error(data.error || copy.requestError);
+  if (!response.ok)
+    // field names the input the server refused, so it can be shown there.
+    throw Object.assign(new Error(data.error || copy.requestError), {
+      field: (data as { field?: string }).field,
+    });
   return data;
 }
 export function date(value: number | null) {

@@ -17,45 +17,39 @@ import type {
   SettingsState,
 } from "../types";
 import { api, responseJson } from "../lib/utils";
-import { colorShades, colorShade, visibleColors } from "../lib/color";
-import { isUnavailable } from "../../shared/classification-rules.js";
+import { colorShades, colorShade, visibleColors } from "../../shared/color.js";
+import { libraryView } from "../../shared/library-view.js";
+import {
+  readLibraryAddress,
+  writeLibraryAddress,
+} from "../../shared/library-address.js";
 import {
   hasProblem,
   problemKind,
   problemKinds,
 } from "../../shared/problems.js";
 
-// The list orders: by date either way, by name and by category either way;
-// sites without a category go last in both category orders.
-function compareSites(a: Bookmark, b: Bookmark, sort: string) {
-  const name = a.title.localeCompare(b.title);
-  const category = () =>
-    Number(!a.site_type) - Number(!b.site_type) ||
-    (sort === "category-desc" ? -1 : 1) *
-      categoryLabel(a.site_type ?? "").localeCompare(
-        categoryLabel(b.site_type ?? ""),
-      ) ||
-    name;
-  if (sort === "name") return name;
-  if (sort === "name-desc") return -name;
-  if (sort === "category" || sort === "category-desc") return category();
-  if (sort === "oldest") return a.created_at - b.created_at;
-  return b.created_at - a.created_at;
-}
 export function useLibrary() {
   const [bookmarks, setBookmarks] = useState<Bookmark[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [readOnly, setReadOnly] = useState(false);
-  const [filter, setFilter] = useState<LibraryFilter>("all");
-  const [tag, setTag] = useState("");
+  // Filters, search and order start from the page address and are written
+  // back to it, so a view can be bookmarked or sent as a link.
+  const [start] = useState(() =>
+    readLibraryAddress(typeof location === "undefined" ? "" : location.search),
+  );
+  const [filter, setFilter] = useState<LibraryFilter>(
+    start.filter as LibraryFilter,
+  );
+  const [tag, setTag] = useState(start.tag);
   // Within Unavailable: one kind of problem, or every kind.
-  const [problem, setProblem] = useState("");
-  const [font, setFont] = useState("");
-  const [color, setColor] = useState("");
-  const [siteType, setSiteType] = useState("");
-  const [pageType, setPageType] = useState("");
-  const [query, setQuery] = useState("");
-  const [sort, setSort] = useState("newest");
+  const [problem, setProblem] = useState(start.problem);
+  const [font, setFont] = useState(start.font);
+  const [color, setColor] = useState(start.color);
+  const [siteType, setSiteType] = useState(start.siteType);
+  const [pageType, setPageType] = useState(start.pageType);
+  const [query, setQuery] = useState(start.query);
+  const [sort, setSort] = useState(start.sort);
   const [addOpen, setAddOpen] = useState(false);
   const [selected, setSelected] = useState<string | null>(null);
   const [notice, setNotice] = useState<Notice>(null);
@@ -230,45 +224,17 @@ export function useLibrary() {
   }, [bookmarks, industries]);
   const visible = useMemo(
     () =>
-      bookmarks
-        .filter((b) => {
-          if (filter === "review" && !needsClassificationReview(b))
-            return false;
-          if (filter === "dead" && !hasProblem(b)) return false;
-          if (filter === "dead" && problem && problemKind(b) !== problem)
-            return false;
-          if (font && !canonicalFontNames(b.fonts ?? []).includes(font))
-            return false;
-          if (siteType && b.site_type !== siteType) return false;
-          if (pageType && b.page_type !== pageType) return false;
-          if (tag && !b.tags.some((t) => t.tag === tag)) return false;
-          if (
-            color &&
-            !visibleColors(b.colors ?? []).some(
-              (c) => colorShade(c.hex) === color,
-            )
-          )
-            return false;
-          const terms = query.toLowerCase().trim().split(/\s+/).filter(Boolean);
-          const text = [
-            b.title,
-            b.url,
-            b.description,
-            ...sourceCollections(b),
-            ...canonicalFontNames(b.fonts ?? []),
-            ...(b.colors ?? []).map((color) => color.hex),
-            b.site_type ? categoryLabel(b.site_type) : "",
-            ...b.tags.map((t) => t.tag),
-          ]
-            .join(" ")
-            .toLowerCase();
-          return terms.every((term) => text.includes(term));
-        })
-        .sort(
-          (a, b) =>
-            Number(isUnavailable(a)) - Number(isUnavailable(b)) ||
-            compareSites(a, b, sort),
-        ),
+      libraryView(bookmarks, {
+        filter,
+        problem,
+        siteType,
+        pageType,
+        tag,
+        font,
+        color,
+        query,
+        sort,
+      }),
     [
       bookmarks,
       filter,
@@ -282,6 +248,30 @@ export function useLibrary() {
       sort,
     ],
   );
+  // Typing in search changes the address after a pause: browsers refuse a
+  // flood of address changes.
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      const search = writeLibraryAddress(location.search, {
+        filter,
+        problem,
+        siteType,
+        pageType,
+        tag,
+        font,
+        color,
+        query,
+        sort,
+      });
+      if (search !== location.search)
+        history.replaceState(
+          history.state,
+          "",
+          location.pathname + search + location.hash,
+        );
+    }, timing.addressWrite);
+    return () => clearTimeout(timer);
+  }, [filter, problem, siteType, pageType, tag, font, color, query, sort]);
   const selectedBookmark = bookmarks.find((b) => b.id === selected);
   // A link like /?bookmark=<id> (from the browser extension) opens that site
   // once it has loaded. A site saved moments ago arrives with the change feed.
@@ -603,9 +593,9 @@ export function useLibrary() {
   }
   // A kind with no sites left lets go, so the list never empties itself.
   useEffect(() => {
-    if (problem && !problems.some(([kind]) => kind === problem))
+    if (loaded && problem && !problems.some(([kind]) => kind === problem))
       setProblem("");
-  }, [problem, problems]);
+  }, [loaded, problem, problems]);
   function chooseFilter(value: LibraryFilter) {
     setFilter(value);
     setProblem("");

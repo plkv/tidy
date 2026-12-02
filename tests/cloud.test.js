@@ -239,6 +239,13 @@ test("API duplicate handling, manual tags, origin checks and import errors retai
     url: "https://example.com/other",
   });
   assert.equal(taken.status, 409);
+  // The refusal names the field, so the edit window shows it there.
+  assert.equal((await taken.json()).field, "url");
+  // An address that only differs in spelling from the site's own is not taken.
+  const same = await req(`/api/bookmarks/${b.id}`, "PATCH", {
+    url: "https://example.com/saved#again",
+  });
+  assert.equal(same.status, 200);
   const readdressed = await req(`/api/bookmarks/${b.id}`, "PATCH", {
     url: "https://example.com/about",
   });
@@ -888,4 +895,51 @@ test("a picture of a human check is refused and keeps the site as it was", async
   assert.equal(after.screenshot, null);
   assert.notEqual(after.title, "Security check");
   assert.equal(after.content, "");
+});
+
+test("a profile the cloud cannot open takes the owner's picture and keeps it", async (t) => {
+  // Instagram answers the cloud's browser 404 for a profile (no login), so the
+  // cloud moved the site's pictures to the home page. The owner's browser
+  // opens the profile: that picture is the site's, and a later 404 in the
+  // cloud does not move it home again.
+  const { env, store } = setup(t);
+  const { saveSnapshot } = await import("../cloud/snapshot.js");
+  const clock = Date.parse("2026-12-02T12:00:00Z");
+  const profile = "https://www.instagram.com/livekindred/";
+  const { bookmark: b } = await store.add(profile, clock);
+  await store.db.prepare("UPDATE jobs SET status='done' WHERE type='health'").run();
+  const notFound = async () => {
+    throw Object.assign(
+      new Error("Screenshot unavailable: website returned HTTP 404."),
+      { final: true },
+    );
+  };
+  const network = { request: async () => ({ status: 200 }) };
+  await processOne(env, { now: () => clock, capture: notFound, network });
+  assert.equal((await store.raw(b.id)).capture_url, "https://www.instagram.com/");
+  const jpeg = `data:image/jpeg;base64,${btoa(String.fromCharCode(0xff, 0xd8, 0xff, 0xe0, 1))}`;
+  const saved = await saveSnapshot(env, store, b.id, {
+    pageUrl: profile,
+    image: jpeg,
+    title: "Kindred",
+  }, clock);
+  assert.equal(saved.saved, true);
+  const after = await store.raw(b.id);
+  assert.equal(after.capture_url, profile);
+  assert.ok(after.screenshot);
+  // The next capture of the profile fails the same way; the picture stays.
+  await store.db
+    .prepare("UPDATE jobs SET status='queued', run_at=? WHERE bookmark_id=? AND type='capture'")
+    .bind(clock, b.id)
+    .run();
+  await processOne(env, { now: () => clock, capture: notFound, network });
+  const later = await store.raw(b.id);
+  assert.equal(later.capture_url, profile);
+  assert.equal(later.screenshot, after.screenshot);
+  // A page of another site is still refused.
+  const elsewhere = await saveSnapshot(env, store, b.id, {
+    pageUrl: "https://www.instagram.com/someone.else/",
+    image: jpeg,
+  }, clock);
+  assert.equal(elsewhere.saved, false);
 });

@@ -10,7 +10,7 @@ import { TagIconPicker } from "./tag-icon-picker";
 import { BrandAvatar, type BrandMood } from "./brand-avatar";
 import { SidebarToggle } from "./sidebar-toggle";
 import { ColorSwatch } from "./bookmarks/visual-metadata";
-import { shadeSwatch } from "../lib/color";
+import { shadeSwatch } from "../../shared/color.js";
 import { SkeletonText, type SkeletonLength } from "./ui/skeleton";
 import { copy } from "../content";
 import type { Theme, LibraryFilter } from "../types";

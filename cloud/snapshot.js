@@ -7,7 +7,7 @@
 import { z } from "zod";
 import { addMonths } from "../server/domain.js";
 import { canonicalFontNames } from "../shared/font-names.js";
-import { normalizeUrl } from "../server/domain.js";
+import { normalizeUrl, homeAddresses } from "../server/domain.js";
 import { spreadDate } from "./jobs.js";
 import { challengePage } from "../shared/capture-page.js";
 
@@ -45,9 +45,15 @@ function decode(dataUrl) {
 
 export async function saveSnapshot(env, store, id, body, now = Date.now()) {
   const b = await store.raw(id);
-  // The picture belongs to one address: if the saved site points elsewhere
-  // (the address was edited in the panel), it is not used.
-  if (normalizeUrl(body.pageUrl) !== b.capture_url)
+  // The picture belongs to the site: the page the library takes its pictures
+  // of, or the site's own address as Tidy finds it. The cloud may have moved
+  // its pictures to the home page after a 404 that only it got (Instagram
+  // answers so without a login); the owner's browser opened the page, so the
+  // pictures come from it again. Any other page (the address was edited in
+  // the panel) is not used.
+  const page = normalizeUrl(body.pageUrl);
+  const own = page !== b.capture_url && homeAddresses(page).includes(b.url);
+  if (page !== b.capture_url && !own)
     return { saved: false, reason: "The picture is of another address." };
   // Taken while the site still asks the owner to prove they are human.
   if (challengePage(body.title))
@@ -91,6 +97,7 @@ export async function saveSnapshot(env, store, id, body, now = Date.now()) {
     content: body.content ?? b.content,
     screenshot: filename,
     screenshot_at: now,
+    ...(own ? { capture_url: page } : {}),
     next_screenshot_at: next,
     capture_error: null,
   });

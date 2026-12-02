@@ -38,6 +38,13 @@ import { processOne } from "./jobs.js";
 import { captureEstimates } from "../shared/capture-eta.js";
 import { refreshBookmark } from "./refresh.js";
 import { isExtensionRequest } from "../shared/extension.js";
+import {
+  sharedResponse,
+  listShares,
+  createShare,
+  deleteShare,
+  saveShareCard,
+} from "./shares.js";
 
 const json = (value, status = 200) =>
   Response.json(value, {
@@ -82,6 +89,11 @@ export function createHandler({
   return {
     async fetch(request, env, ctx) {
       env = withImages(env);
+      // Shared selections are public: they are answered before the gate.
+      const shared = await sharedResponse(request, env, {
+        icons: () => new CloudStore(env.DB).tagIcons(),
+      });
+      if (shared) return shared;
       const denied = await auth(request, env);
       if (denied) return denied;
       const url = new URL(request.url);
@@ -229,6 +241,44 @@ export function createHandler({
               imageBytes: Number(env.IMAGE_STORAGE_LIMIT_BYTES || 8000000000),
             },
           });
+        }
+        // Public links to a selection: the owner lists, makes and removes them.
+        if (route === "/api/shares" && ["GET", "POST"].includes(method)) {
+          if (!env.IMAGES)
+            return json({ error: "Sharing needs the cloud library." }, 503);
+          if (method === "GET") return json({ shares: await listShares(env) });
+          const body = await readJson(request);
+          return json(
+            {
+              share: await createShare(env, body.view, {
+                token: typeof body.token === "string" ? body.token : undefined,
+                title: typeof body.title === "string" ? body.title : "",
+              }),
+            },
+            201,
+          );
+        }
+        const cardMatch = route.match(/^\/api\/shares\/([^/]+)\/card$/);
+        if (cardMatch && method === "PUT") {
+          if (!env.IMAGES)
+            return json({ error: "Sharing needs the cloud library." }, 503);
+          if (Number(request.headers.get("content-length") || 0) > 1000000)
+            return json({ error: "The preview picture is too large." }, 413);
+          return (await saveShareCard(
+            env,
+            decodeURIComponent(cardMatch[1]),
+            await request.arrayBuffer(),
+          ))
+            ? json({ saved: true })
+            : json({ error: "Link not found." }, 404);
+        }
+        const shareMatch = route.match(/^\/api\/shares\/([^/]+)$/);
+        if (shareMatch && method === "DELETE") {
+          if (!env.IMAGES)
+            return json({ error: "Sharing needs the cloud library." }, 503);
+          return (await deleteShare(env, decodeURIComponent(shareMatch[1])))
+            ? json({ deleted: true })
+            : json({ error: "Link not found." }, 404);
         }
         // Icons of tags and industries: read by the library and Tidy; a null
         // icon gives the tag its base icon back.
@@ -485,9 +535,14 @@ export function createHandler({
               await policy.validate(normalized);
               const current = await store.raw(id);
               if (body.url && normalized !== current.url) {
-                if (await store.idByUrl(normalized))
+                const taken = await store.idByUrl(normalized);
+                if (taken && taken !== id)
+                  // The edit window shows this under the address field.
                   return json(
-                    { error: "This address is already in the library." },
+                    {
+                      error: "This address is already in the library.",
+                      field: "url",
+                    },
                     409,
                   );
                 await store.update(id, { url: normalized });

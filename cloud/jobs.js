@@ -280,14 +280,17 @@ export async function processOne(
       // unavailable straight away, like a website check would.
       // A page that is gone on a site that still answers is replaced by
       // the site's home page, checked with a plain request (no browser
-      // time); the next run takes its screenshot.
+      // time); the next run takes its screenshot. A site that has a picture
+      // keeps it: the 404 may be the cloud's alone (a page behind a login),
+      // and a picture from the owner's browser must not give way to the
+      // home page.
       if (
         job.type === "capture" &&
         /website returned HTTP (?:404|410)/.test(error.message)
       ) {
         const site = await store.raw(job.bookmark_id);
         const home = new URL("/", site.capture_url).href;
-        if (home !== site.capture_url) {
+        if (home !== site.capture_url && !site.screenshot) {
           const answer = await network.request(home).catch(() => null);
           if (answer && answer.status < 400) {
             await store.update(job.bookmark_id, { capture_url: home });

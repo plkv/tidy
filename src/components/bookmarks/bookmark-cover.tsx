@@ -2,7 +2,7 @@ import {
   previewImagePath,
   previewLimits,
 } from "../../../shared/preview-path.js";
-import { useState, useEffect, useRef } from "react";
+import { createContext, useContext, useState, useEffect, useRef } from "react";
 import { copy } from "../../content";
 import type { Bookmark } from "../../types";
 import { cn } from "../../lib/utils";
@@ -31,6 +31,14 @@ function Viewfinder({ scanning }: { scanning: boolean }) {
   );
 }
 
+// Where a cover's pictures come from: the library's own addresses, or the
+// public ones of a shared selection, which shows no notes for the owner.
+export const CoverSource = createContext({
+  screenshot: (file: string) => `/screenshots/${file}`,
+  preview: (path: string) => path,
+  notes: true,
+});
+
 export function Cover({
   bookmark,
   large = false,
@@ -58,6 +66,7 @@ export function Cover({
     setFailed([]);
   }, [bookmark.id, bookmark.og_image_url, bookmark.screenshot]);
   const eta = useCaptureEta(bookmark.id);
+  const source = useContext(CoverSource);
   const capturing = bookmark.jobs?.some(
     (job) => job.type === "capture" && job.status === "running",
   );
@@ -66,7 +75,7 @@ export function Cover({
     (job) => job.type === "capture" && job.status === "queued",
   );
   const screenshot = bookmark.screenshot
-    ? `/screenshots/${bookmark.screenshot}?retry=${screenshotAttempt}`
+    ? `${source.screenshot(bookmark.screenshot)}?retry=${screenshotAttempt}`
     : null;
   const screenshotAvailable = !!screenshot && !failed.includes(screenshot);
   useEffect(() => {
@@ -85,7 +94,7 @@ export function Cover({
   }, [visible, screenshot, failed, screenshotAttempt]);
   const ready = screenshotAvailable && loadedScreenshot === screenshot;
   const path = previewImagePath(bookmark, { discover: !screenshotAvailable });
-  const proxy = path ? `${path}&retry=${attempt}` : null;
+  const proxy = path ? `${source.preview(path)}&retry=${attempt}` : null;
   const og = proxy && failed.includes(proxy) ? bookmark.og_image_url : proxy;
   const ogAvailable = !!og && !failed.includes(og);
   useEffect(() => {
@@ -191,7 +200,7 @@ export function Cover({
       )}
       {/* Over a shown picture: "No screenshot" when it is the site's share
           picture, then what stands in the way. */}
-      {(ready || ogShown) && (ogShown || problemLabel) && (
+      {source.notes && (ready || ogShown) && (ogShown || problemLabel) && (
         <span className="cover-badges">
           {ogShown && <span className="cover-badge">{copy.noScreenshot}</span>}
           {problemLabel && (

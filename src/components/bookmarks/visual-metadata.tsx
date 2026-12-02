@@ -1,7 +1,7 @@
 import { Tag } from "../ui/tag";
 import { canonicalFontNames } from "../../../shared/font-names.js";
 import { copy } from "../../content";
-import { colorShade, visibleColors } from "../../lib/color";
+import { colorShade, visibleColors } from "../../../shared/color.js";
 import type { Bookmark } from "../../types";
 import { cn } from "../../lib/utils";
 export function FontTags({

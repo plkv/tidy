@@ -26,6 +26,8 @@ export const timing = {
   clientVersionPoll: 25000,
   statusPoll: 120000,
   noticeDuration: 6000,
+  // Pause after the last filter or search change before the address follows.
+  addressWrite: 300,
   undoNoticeDuration: 10000,
   refreshFollow: 4000,
   refreshFollowSteps: 20,
@@ -56,3 +58,29 @@ export const cardFieldsConfig = {
   fields: ["address", "tags", "colors", "date"],
   storageKey: "bookmark-library.card-fields",
 } as const;
+
+// The picture a chat shows for a shared link (src/lib/share-card.ts): the
+// usual 1200 x 630, light, with the library's type sizes scaled for it.
+export const shareCard = {
+  width: 1200,
+  height: 630,
+  padding: 40,
+  column: 380,
+  gap: 40,
+  columns: 3,
+  cellWidth: 300,
+  // Screenshots are taken at 1440 x 900.
+  cellAspect: 16 / 10,
+  cellGap: 16,
+  radius: 16,
+  brandSize: 40,
+  titleSize: 64,
+  minTitleSize: 44,
+  countSize: 32,
+  countGap: 24,
+  background: "#ffffff",
+  // The muted colour and the empty card of the light theme: ink at 62% and 3.5%.
+  muted: "rgb(13 13 13 / 0.62)",
+  placeholder: "rgb(13 13 13 / 0.035)",
+  quality: 0.86,
+};

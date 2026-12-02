@@ -50,17 +50,20 @@ writeFileSync(
   ) + "\n",
 );
 
-// A fresh page at each size: a resized page can be captured before it reflows.
+// A fresh, roomy page for each icon, cut to its square: a page as small as
+// the icon can be captured before it reflows, or tiled once filters are used.
 async function shot(path, size, body, background) {
-  const sized = await browser.newPage({
-    viewport: { width: size, height: size },
-  });
+  const sized = await browser.newPage({ viewport: { width: 512, height: 512 } });
   await sized.setContent(
-    `<html><body style="margin:0;width:${size}px;height:${size}px;display:grid;place-items:center;background:${background ?? "transparent"}">${body}</body></html>`,
+    `<html><body style="margin:0"><div style="width:${size}px;height:${size}px;display:grid;place-items:center;background:${background ?? "transparent"}">${body}</div></body></html>`,
   );
   writeFileSync(
     path,
-    await sized.screenshot({ omitBackground: !background, type: "png" }),
+    await sized.screenshot({
+      omitBackground: !background,
+      type: "png",
+      clip: { x: 0, y: 0, width: size, height: size },
+    }),
   );
   await sized.close();
 }
@@ -80,5 +83,14 @@ for (const size of [16, 32, 48, 128]) {
   await png(`extension/icons/${size}.png`, size, brandInk.light);
   await png(`extension/icons/dark/${size}.png`, size, brandInk.dark);
 }
+// chrome://extensions and the Web Store show the manifest icons, which cannot
+// follow the theme: there the bookmark is light with a dark edge and dark
+// eyes, so it reads as white on a dark page and still shows on a light one.
+const solid = shape.replace(/fill="#000000"/g, 'fill="#ffffff"');
+const listing = (size) =>
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}" width="${size}" height="${size}" style="display:block">${defs}<filter id="edge" x="-10%" y="-10%" width="120%" height="120%"><feMorphology operator="dilate" radius="${(84 / size) * 1.4 > 1.6 ? 1.6 : ((84 / size) * 1.4).toFixed(2)}"/></filter><mask id="body" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100">${solid}</mask><mask id="tidy" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100">${shape}</mask><g filter="url(#edge)"><rect x="0" y="0" width="100" height="100" fill="${brandInk.light}" mask="url(#body)"/></g><rect x="0" y="0" width="100" height="100" fill="${brandInk.dark}" mask="url(#tidy)"/></svg>`;
+mkdirSync("extension/icons/listing", { recursive: true });
+for (const size of [16, 32, 48, 128])
+  await shot(`extension/icons/listing/${size}.png`, size, listing(size));
 await browser.close();
 console.log("Built the favicon and extension icons, viewBox", viewBox);

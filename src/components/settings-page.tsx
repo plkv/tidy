@@ -7,6 +7,8 @@ import { copy } from "../content";
 import { cardFieldsConfig, limits } from "../config";
 import type { CardField } from "../hooks/use-card-fields";
 import type { LibrarySettings, SettingsState } from "../types";
+import type { Share } from "../hooks/use-shares";
+import { describeView } from "../lib/view-title";
 
 const megabytes = (bytes: number) => Math.round(bytes / 1000000);
 
@@ -23,7 +25,15 @@ export function SettingsPage({
   leading,
   cardFieldsHidden,
   onCardField,
+  shares,
+  shareCount,
+  onCopyShare,
+  onRemoveShare,
 }: {
+  shares: Share[] | null;
+  shareCount: (share: Share) => number;
+  onCopyShare: (share: Share) => void;
+  onRemoveShare: (share: Share) => void;
   cardFieldsHidden: CardField[];
   onCardField: (field: CardField, shown: boolean) => void;
   leading?: ReactNode;
@@ -156,6 +166,43 @@ export function SettingsPage({
               </div>
             ))}
           </div>
+        </section>
+      )}
+      {!local && (
+        <section className="settings-section">
+          <h2>
+            {copy.sharedLinks}
+            <span className="library-count">{shares?.length ?? 0}</span>
+          </h2>
+          {shares?.map((share) => {
+            const title = share.title || describeView(share.view);
+            return (
+              <div className="settings-row share-row" key={share.token}>
+                <a
+                  className="share-name"
+                  href={`/s/${share.token}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={copy.openLink(title)}
+                >
+                  <span className="share-title">{title}</span>
+                  <span className="library-count">{shareCount(share)}</span>
+                </a>
+                <div className="settings-actions">
+                  <Button variant="outline" onClick={() => onCopyShare(share)}>
+                    {copy.copyLink}
+                  </Button>
+                  <Button
+                    variant="outline"
+                    disabled={readOnly}
+                    onClick={() => onRemoveShare(share)}
+                  >
+                    {copy.removeLink}
+                  </Button>
+                </div>
+              </div>
+            );
+          })}
         </section>
       )}
       <section className="settings-section">
